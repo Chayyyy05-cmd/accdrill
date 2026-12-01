@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+test('manifest.webmanifest is valid PWA manifest with relative GitHub Pages paths and existing icons', () => {
+  const manifestPath = path.join(ROOT, 'manifest.webmanifest');
+  assert.ok(fs.existsSync(manifestPath), 'manifest.webmanifest must exist');
+
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  assert.equal(manifest.short_name, 'AccDrill');
+  assert.equal(manifest.start_url, './');
+  assert.equal(manifest.scope, './');
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2);
+
+  for (const icon of manifest.icons) {
+    assert.ok(icon.src.startsWith('./'), `Icon src must be relative for GitHub Pages: ${icon.src}`);
+    const diskPath = path.join(ROOT, icon.src.replace(/^\.\//, ''));
+    assert.ok(fs.existsSync(diskPath), `Manifest icon missing on disk: ${icon.src}`);
+  }
+});
+
+test('sw.js precaches every local HTML, CSS, JS module, and icon file using relative paths', () => {
+  const swPath = path.join(ROOT, 'sw.js');
+  assert.ok(fs.existsSync(swPath), 'sw.js must exist');
+  const swContent = fs.readFileSync(swPath, 'utf8');
+
+  const match = swContent.match(/PRECACHE_ASSETS\s*=\s*\[([\s\S]*?)\]/);
+  assert.ok(match, 'sw.js must declare PRECACHE_ASSETS array');
+
+  const urls = [...match[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
+  assert.ok(urls.includes('./'), 'PRECACHE_ASSETS must include ./');
+  assert.ok(urls.includes('./index.html'), 'PRECACHE_ASSETS must include ./index.html');
+
+  for (const rel of urls) {
+    assert.ok(rel.startsWith('./'), `Precache asset must start with ./ for subpath support: ${rel}`);
+    if (rel === './') continue;
+    const diskPath = path.join(ROOT, rel.replace(/^\.\//, ''));
+    assert.ok(fs.existsSync(diskPath), `Precached file does not exist on disk: ${rel}`);
+  }
+
+  // Ensure every JS and CSS file under src/ is precached so offline ES module loading never fails
+  function collectSrcFiles(dir) {
+    const out = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...collectSrcFiles(full));
+      else if (/\.(js|css)$/.test(entry.name)) {
+        out.push('./' + path.relative(ROOT, full).replace(/\\/g, '/'));
+      }
+    }
+    return out;
+  }
+
+  const srcFiles = collectSrcFiles(path.join(ROOT, 'src'));
+  for (const f of srcFiles) {
+    assert.ok(urls.includes(f), `Source file ${f} is missing from sw.js PRECACHE_ASSETS`);
+  }
+});
+
+test('index.html has semantic SEO structure, single h1, unique element IDs, and relative asset paths', () => {
+  const htmlPath = path.join(ROOT, 'index.html');
+  assert.ok(fs.existsSync(htmlPath), 'index.html must exist');
+  const html = fs.readFileSync(htmlPath, 'utf8');
+
+  assert.match(html, /<title>[^<]*AccDrill[^<]*<\/title>/);
+  assert.match(html, /<meta\s+name="description"\s+content="[^"]{30,}"/);
+  assert.match(html, /<link\s+rel="manifest"\s+href="\.\/manifest\.webmanifest"/);
+
+  const h1Matches = [...html.matchAll(/<h1\b/gi)];
+  assert.equal(h1Matches.length, 1, 'index.html must have exactly one <h1>');
+
+  // Verify no root-absolute /src/ or /assets/ links that break GitHub Pages project sites
+  assert.doesNotMatch(html, /(?:href|src)=["']\/(src|assets|manifest|sw\.js)/);
+
+  // Verify all static id="..." attributes in index.html are unique
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(ids.length >= 15, 'index.html should expose descriptive unique IDs on interactive elements');
+  const uniqueIds = new Set(ids);
+  assert.equal(uniqueIds.size, ids.length, 'Duplicate element ID found in index.html');
+});
+
+test('main.css uses tabular numerals, responsive media queries, and avoids forbidden tropes', () => {
+  const cssPath = path.join(ROOT, 'src/styles/main.css');
+  assert.ok(fs.existsSync(cssPath), 'src/styles/main.css must exist');
+  const css = fs.readFileSync(cssPath, 'utf8');
+
+  assert.match(css, /tabular-nums/, 'Accounting figures must use tabular-nums');
+  assert.match(css, /@media\s*\(/, 'Stylesheet must include responsive media queries');
+  assert.doesNotMatch(css, /background-clip:\s*text/i, 'Avoid gradient text headline trope');
+});

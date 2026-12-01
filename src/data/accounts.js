@@ -1,0 +1,98 @@
+export const ACCOUNTS = [
+  // 1xxx สินทรัพย์ (Assets)
+  { code: '1101', name: 'เงินสด', type: 'asset', group: 'สินทรัพย์หมุนเวียน' },
+  { code: '1102', name: 'เงินสดย่อย', type: 'asset', group: 'สินทรัพย์หมุนเวียน' },
+  { code: '1103', name: 'เงินฝากธนาคาร', type: 'asset', group: 'สินทรัพย์หมุนเวียน' },
+  { code: '1110', name: 'ลูกหนี้การค้า', type: 'asset', group: 'สินทรัพย์หมุนเวียน' },
+  { code: '1111', name: 'ค่าเผื่อหนี้สงสัยจะสูญ', type: 'contra-asset', group: 'ปรับมูลค่าสินทรัพย์' },
+  { code: '1120', name: 'สินค้าคงเหลือ', type: 'asset', group: 'สินทรัพย์หมุนเวียน' },
+  { code: '1121', name: 'ค่าเผื่อการลดมูลค่าสินค้าคงเหลือ', type: 'contra-asset', group: 'ปรับมูลค่าสินทรัพย์' },
+  { code: '1125', name: 'วัสดุสำนักงานคงเหลือ', type: 'asset', group: 'สินทรัพย์หมุนเวียน' },
+  { code: '1130', name: 'เงินทดรองจ่ายพนักงาน', type: 'asset', group: 'สินทรัพย์หมุนเวียน' },
+  { code: '1135', name: 'ดอกเบี้ยค้างรับ', type: 'asset', group: 'สินทรัพย์หมุนเวียน' },
+  { code: '1136', name: 'รายได้ค่าบริการค้างรับ', type: 'asset', group: 'สินทรัพย์หมุนเวียน' },
+  { code: '1140', name: 'ค่าเบี้ยประกันภัยจ่ายล่วงหน้า', type: 'asset', group: 'สินทรัพย์หมุนเวียน' },
+  { code: '1141', name: 'ค่าเช่าจ่ายล่วงหน้า', type: 'asset', group: 'สินทรัพย์หมุนเวียน' },
+  { code: '1142', name: 'เงินมัดจำจ่ายล่วงหน้า', type: 'asset', group: 'สินทรัพย์หมุนเวียน' },
+  { code: '1150', name: 'ภาษีซื้อ', type: 'asset', group: 'ภาษีมูลค่าเพิ่ม' },
+  { code: '1151', name: 'ภาษีซื้อยังไม่ถึงกำหนด', type: 'asset', group: 'ภาษีมูลค่าเพิ่ม' },
+  { code: '1152', name: 'ลูกหนี้กรมสรรพากร', type: 'asset', group: 'ภาษีมูลค่าเพิ่ม' },
+  { code: '1155', name: 'ภาษีเงินได้ถูกหัก ณ ที่จ่าย', type: 'asset', group: 'สินทรัพย์ภาษี' },
+  { code: '1201', name: 'อุปกรณ์สำนักงาน', type: 'asset', group: 'สินทรัพย์ไม่หมุนเวียน' },
+  { code: '1202', name: 'ค่าเสื่อมราคาสะสม - อุปกรณ์สำนักงาน', type: 'contra-asset', group: 'ปรับมูลค่าสินทรัพย์' },
+  { code: '1205', name: 'เครื่องจักรและอุปกรณ์', type: 'asset', group: 'สินทรัพย์ไม่หมุนเวียน' },
+  { code: '1206', name: 'ค่าเสื่อมราคาสะสม - เครื่องจักร', type: 'contra-asset', group: 'ปรับมูลค่าสินทรัพย์' },
+  { code: '1210', name: 'ยานพาหนะ', type: 'asset', group: 'สินทรัพย์ไม่หมุนเวียน' },
+  { code: '1211', name: 'ค่าเสื่อมราคาสะสม - ยานพาหนะ', type: 'contra-asset', group: 'ปรับมูลค่าสินทรัพย์' },
+  { code: '1220', name: 'ซอฟต์แวร์คอมพิวเตอร์', type: 'asset', group: 'สินทรัพย์ไม่มีตัวตน' },
+  { code: '1221', name: 'ค่าตัดจำหน่ายสะสม - ซอฟต์แวร์', type: 'contra-asset', group: 'ปรับมูลค่าสินทรัพย์' },
+
+  // 2xxx หนี้สิน (Liabilities)
+  { code: '2101', name: 'เจ้าหนี้การค้า', type: 'liability', group: 'หนี้สินหมุนเวียน' },
+  { code: '2102', name: 'เจ้าหนี้อื่น', type: 'liability', group: 'หนี้สินหมุนเวียน' },
+  { code: '2110', name: 'ค่าใช้จ่ายค้างจ่าย', type: 'liability', group: 'หนี้สินหมุนเวียน' },
+  { code: '2111', name: 'โบนัสค้างจ่าย', type: 'liability', group: 'หนี้สินหมุนเวียน' },
+  { code: '2112', name: 'ดอกเบี้ยค้างจ่าย', type: 'liability', group: 'หนี้สินหมุนเวียน' },
+  { code: '2120', name: 'รายได้รับล่วงหน้า', type: 'liability', group: 'หนี้สินหมุนเวียน' },
+  { code: '2121', name: 'เงินมัดจำรับล่วงหน้า', type: 'liability', group: 'หนี้สินหมุนเวียน' },
+  { code: '2130', name: 'ภาษีขาย', type: 'liability', group: 'ภาษีมูลค่าเพิ่ม' },
+  { code: '2131', name: 'ภาษีขายยังไม่ถึงกำหนด', type: 'liability', group: 'ภาษีมูลค่าเพิ่ม' },
+  { code: '2132', name: 'เจ้าหนี้กรมสรรพากร (ภ.พ.30)', type: 'liability', group: 'ภาษีมูลค่าเพิ่ม' },
+  { code: '2140', name: 'ภาษีหัก ณ ที่จ่ายค้างจ่าย - ภ.ง.ด.1', type: 'liability', group: 'ภาษีหัก ณ ที่จ่าย' },
+  { code: '2141', name: 'ภาษีหัก ณ ที่จ่ายค้างจ่าย - ภ.ง.ด.3', type: 'liability', group: 'ภาษีหัก ณ ที่จ่าย' },
+  { code: '2142', name: 'ภาษีหัก ณ ที่จ่ายค้างจ่าย - ภ.ง.ด.53', type: 'liability', group: 'ภาษีหัก ณ ที่จ่าย' },
+  { code: '2150', name: 'เงินประกันสังคมค้างจ่าย', type: 'liability', group: 'หนี้สินหมุนเวียน' },
+  { code: '2151', name: 'กองทุนสำรองเลี้ยงชีพค้างจ่าย', type: 'liability', group: 'หนี้สินหมุนเวียน' },
+  { code: '2160', name: 'ภาษีเงินได้นิติบุคคลค้างจ่าย', type: 'liability', group: 'หนี้สินภาษี' },
+  { code: '2201', name: 'เงินกู้ยืมระยะยาวจากสถาบันการเงิน', type: 'liability', group: 'หนี้สินไม่หมุนเวียน' },
+
+  // 3xxx ส่วนของเจ้าของ (Equity)
+  { code: '3101', name: 'ทุนเรือนหุ้นสามัญ', type: 'equity', group: 'ส่วนของผู้ถือหุ้น' },
+  { code: '3201', name: 'กำไรสะสม', type: 'equity', group: 'ส่วนของผู้ถือหุ้น' },
+
+  // 4xxx รายได้ (Revenue)
+  { code: '4101', name: 'รายได้จากการขายสินค้า', type: 'revenue', group: 'รายได้หลัก' },
+  { code: '4102', name: 'รับคืนสินค้าและส่วนลดจ่าย', type: 'contra-revenue', group: 'หักรายได้' },
+  { code: '4103', name: 'ส่วนลดจ่าย', type: 'contra-revenue', group: 'หักรายได้' },
+  { code: '4110', name: 'รายได้ค่าบริการ', type: 'revenue', group: 'รายได้หลัก' },
+  { code: '4201', name: 'ดอกเบี้ยรับ', type: 'revenue', group: 'รายได้อื่น' },
+  { code: '4205', name: 'กำไรจากการจำหน่ายสินทรัพย์', type: 'revenue', group: 'รายได้อื่น' },
+
+  // 5xxx ต้นทุนและค่าใช้จ่าย (Expenses)
+  { code: '5101', name: 'ซื้อสินค้า', type: 'expense', group: 'ต้นทุนสินค้า' },
+  { code: '5102', name: 'ส่งคืนสินค้าและจำนวนลดหนี้', type: 'expense', group: 'ปรับปรุงต้นทุนซื้อ' },
+  { code: '5103', name: 'ส่วนลดรับ', type: 'expense', group: 'ปรับปรุงต้นทุนซื้อ' },
+  { code: '5105', name: 'ต้นทุนขาย', type: 'expense', group: 'ต้นทุนสินค้า' },
+  { code: '5201', name: 'เงินเดือนและค่าจ้าง', type: 'expense', group: 'ค่าใช้จ่ายพนักงาน' },
+  { code: '5202', name: 'ค่าล่วงเวลาและเบี้ยขยัน (OT)', type: 'expense', group: 'ค่าใช้จ่ายพนักงาน' },
+  { code: '5203', name: 'เงินสมทบกองทุนประกันสังคม', type: 'expense', group: 'ค่าใช้จ่ายพนักงาน' },
+  { code: '5204', name: 'เงินสมทบกองทุนสำรองเลี้ยงชีพ', type: 'expense', group: 'ค่าใช้จ่ายพนักงาน' },
+  { code: '5205', name: 'สวัสดิการพนักงาน', type: 'expense', group: 'ค่าใช้จ่ายพนักงาน' },
+  { code: '5206', name: 'ค่าโบนัสพนักงาน', type: 'expense', group: 'ค่าใช้จ่ายพนักงาน' },
+  { code: '5210', name: 'ค่าเช่าสำนักงาน', type: 'expense', group: 'ค่าใช้จ่ายในการบริหาร' },
+  { code: '5211', name: 'ค่าขนส่ง', type: 'expense', group: 'ค่าใช้จ่ายในการขาย' },
+  { code: '5212', name: 'ค่าโฆษณาและการตลาด', type: 'expense', group: 'ค่าใช้จ่ายในการขาย' },
+  { code: '5213', name: 'ค่าจ้างทำของและบริการภายนอก', type: 'expense', group: 'ค่าใช้จ่ายในการบริหาร' },
+  { code: '5214', name: 'ค่าธรรมเนียมวิชาชีพและสอบบัญชี', type: 'expense', group: 'ค่าใช้จ่ายในการบริหาร' },
+  { code: '5215', name: 'ค่ารับรอง', type: 'expense', group: 'ค่าใช้จ่ายในการขาย' },
+  { code: '5216', name: 'ค่าสาธารณูปโภค', type: 'expense', group: 'ค่าใช้จ่ายในการบริหาร' },
+  { code: '5217', name: 'ค่าซ่อมแซมและบำรุงรักษา', type: 'expense', group: 'ค่าใช้จ่ายในการบริหาร' },
+  { code: '5218', name: 'ค่าเบี้ยประกันภัย', type: 'expense', group: 'ค่าใช้จ่ายในการบริหาร' },
+  { code: '5219', name: 'วัสดุสำนักงานใช้ไป', type: 'expense', group: 'ค่าใช้จ่ายในการบริหาร' },
+  { code: '5220', name: 'ค่าภาษีออกให้ / ภาษีไม่ขอคืน', type: 'expense', group: 'ค่าใช้จ่ายภาษี' },
+  { code: '5230', name: 'ค่าเสื่อมราคา - อุปกรณ์สำนักงาน', type: 'expense', group: 'ค่าเสื่อมราคา' },
+  { code: '5231', name: 'ค่าเสื่อมราคา - เครื่องจักร', type: 'expense', group: 'ค่าเสื่อมราคา' },
+  { code: '5232', name: 'ค่าเสื่อมราคา - ยานพาหนะ', type: 'expense', group: 'ค่าเสื่อมราคา' },
+  { code: '5233', name: 'ค่าตัดจำหน่าย - ซอฟต์แวร์', type: 'expense', group: 'ค่าตัดจำหน่าย' },
+  { code: '5240', name: 'หนี้สงสัยจะสูญ', type: 'expense', group: 'ค่าใช้จ่ายในการบริหาร' },
+  { code: '5241', name: 'ขาดทุนจากการลดมูลค่าสินค้าคงเหลือ', type: 'expense', group: 'ต้นทุนสินค้า' },
+  { code: '5245', name: 'ขาดทุนจากการจำหน่ายสินทรัพย์', type: 'expense', group: 'ค่าใช้จ่ายอื่น' },
+  { code: '5301', name: 'ต้นทุนทางการเงิน (ดอกเบี้ยจ่าย)', type: 'expense', group: 'ต้นทุนทางการเงิน' },
+  { code: '5401', name: 'ภาษีเงินได้นิติบุคคล', type: 'expense', group: 'ค่าใช้จ่ายภาษีเงินได้' }
+];
+
+const ACCOUNT_MAP = new Map(ACCOUNTS.map((acc) => [acc.code, acc]));
+
+export function getAccountByCode(code) {
+  return ACCOUNT_MAP.get(String(code)) || null;
+}

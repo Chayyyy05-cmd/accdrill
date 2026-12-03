@@ -8,6 +8,11 @@ import {
 } from '../core/calculator.js';
 import { summarizeLines, evaluateJournalSubmission } from '../core/evaluator.js';
 import {
+  escapeHtml,
+  renderScenarioWithChips,
+  computeBalanceMeter
+} from '../core/scenario-chips.js';
+import {
   DAILY_TARGET_SECONDS,
   getLocalDateKey,
   formatDurationMMSS,
@@ -38,15 +43,12 @@ const state = {
   sessionRemainingSeconds: DAILY_TARGET_SECONDS,
   caseElapsedSeconds: 0,
   milestoneNotifiedToday: false,
+  desktopCalcCollapsed: false,
   deferredInstallPrompt: null
 };
 
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+function isDesktopWorkbench() {
+  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(min-width: 960px)').matches);
 }
 
 function showToast(message) {
@@ -63,7 +65,12 @@ function showToast(message) {
 function inferInitialSide(accountCode) {
   const acc = getAccountByCode(accountCode);
   if (!acc) return 'Dr';
-  if (acc.type === 'liability' || acc.type === 'equity' || acc.type === 'revenue' || acc.type === 'contra-asset') {
+  if (
+    acc.type === 'liability' ||
+    acc.type === 'equity' ||
+    acc.type === 'revenue' ||
+    acc.type === 'contra-asset'
+  ) {
     return 'Cr';
   }
   return 'Dr';
@@ -87,26 +94,41 @@ function getCurrentCase() {
 }
 
 /* ---------- Theme ---------- */
+function applyThemeMetaColor(theme) {
+  const meta = document.getElementById('meta-theme-color');
+  if (meta) {
+    meta.setAttribute('content', theme === 'dark' ? '#0C120E' : '#163300');
+  }
+}
+
 function initTheme() {
+  let active = document.documentElement.dataset.theme || 'light';
   try {
     const saved = localStorage.getItem(THEME_KEY);
     if (saved === 'dark' || saved === 'light') {
+      active = saved;
       document.documentElement.dataset.theme = saved;
     }
   } catch {
     // ignore storage restriction
   }
+  applyThemeMetaColor(active);
 }
 
 function toggleTheme() {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;
+  applyThemeMetaColor(next);
   try {
     localStorage.setItem(THEME_KEY, next);
   } catch {
     // ignore
   }
-  showToast(next === 'dark' ? 'สลับเป็นโหมดหมึกเข้มสบายตา' : 'สลับเป็นโหมดกระดาษสมุดบัญชี');
+  showToast(
+    next === 'dark'
+      ? 'สลับเป็นโหมดมืด Deep Forest ถนอมสายตา'
+      : 'สลับเป็นโหมดสว่าง FinTech Sage'
+  );
 }
 
 /* ---------- 15-Minute Session Timer ---------- */
@@ -187,6 +209,16 @@ function startQueue(mode = 'daily', categoryId = 'all', count = 6) {
   loadCaseIntoStudio(queue[0]?.id || CASES[0].id);
 }
 
+function resetCalculatorPrompt() {
+  const calcInput = document.getElementById('calc-expression-input');
+  const calcOut = document.getElementById('calc-result-output');
+  if (calcInput) calcInput.value = '';
+  if (calcOut) {
+    calcOut.textContent =
+      'แตะตัวเลขในโจทย์หรือพิมพ์ยอดตั้งต้น แล้วกดปุ่มลัดภาษีเพื่อส่งตัวเลขลงบรรทัดบัญชี';
+  }
+}
+
 function loadCaseIntoStudio(caseId, { autoStartTimer = false } = {}) {
   const caseItem = getCaseById(caseId) || CASES[0];
   state.currentCaseId = caseItem.id;
@@ -204,8 +236,12 @@ function loadCaseIntoStudio(caseId, { autoStartTimer = false } = {}) {
   }
 
   document.getElementById('hint-drawer').hidden = true;
+  document.getElementById('calc-drawer').hidden = isDesktopWorkbench()
+    ? state.desktopCalcCollapsed
+    : true;
   document.getElementById('feedback-panel').hidden = true;
   document.getElementById('next-case-btn').hidden = true;
+  resetCalculatorPrompt();
 
   if (autoStartTimer) startTimer();
 
@@ -219,9 +255,13 @@ function renderHeaderAndHabitStats() {
   document.getElementById('streak-count-text').textContent = String(stats.streakDays);
   document.getElementById('nav-library-badge').textContent = `${stats.solvedCount}/${stats.totalCases}`;
 
-  const todayMins = (stats.todaySeconds / 60).toFixed(stats.todaySeconds % 60 >= 30 ? 1 : 0).replace(/\.0$/, '');
+  const todayMins = (stats.todaySeconds / 60)
+    .toFixed(stats.todaySeconds % 60 >= 30 ? 1 : 0)
+    .replace(/\.0$/, '');
   document.getElementById('today-minutes-label').textContent = `${todayMins} / 15 นาที`;
-  document.getElementById('mastery-summary-label').textContent = `ผ่านแล้ว ${stats.solvedCount} / ${stats.totalCases} เคส`;
+  document.getElementById(
+    'mastery-summary-label'
+  ).textContent = `ผ่านแล้ว ${stats.solvedCount} / ${stats.totalCases} เคส`;
   document.getElementById('today-progress-fill').style.width = `${stats.todayPct}%`;
   document.getElementById('review-due-count').textContent = String(stats.reviewDueCount);
 }
@@ -261,19 +301,20 @@ function renderVoucher() {
   document.getElementById('case-doc-type').textContent = c.docType;
   document.getElementById('case-doc-no').textContent = c.docNo;
   document.getElementById('case-date').textContent = c.date;
-  document.getElementById('case-category-badge').textContent = cat ? `หมวด ${cat.number} · ${cat.badge}` : '';
+  document.getElementById('case-category-badge').textContent = cat
+    ? `หมวด ${cat.number} · ${cat.badge}`
+    : '';
 
   const diffEl = document.getElementById('case-difficulty-badge');
   diffEl.className = diff.cls;
   diffEl.textContent = diff.label;
 
   document.getElementById('case-title-heading').textContent = c.title;
-  document.getElementById('case-scenario-text').textContent = c.scenario;
+  document.getElementById('case-scenario-text').innerHTML = renderScenarioWithChips(c.scenario);
   document.getElementById('case-hint-text').textContent = c.hint;
-  document.getElementById('case-number-indicator').textContent = `เคสที่ ${String(numericOrder).padStart(
-    2,
-    '0'
-  )} / 50`;
+  document.getElementById('case-number-indicator').textContent = `เคสที่ ${String(
+    numericOrder
+  ).padStart(2, '0')} / 50`;
 }
 
 function renderAccountPool() {
@@ -289,7 +330,7 @@ function renderAccountPool() {
         isUsed ? 'is-used' : ''
       }" data-pick-account="${code}">
         <span class="chip-code">${code}</span>
-        <span>${escapeHtml(acc?.name || code)}</span>
+        <span>${escapeHtml(acc?.name || code)}${isUsed ? ' ✓' : ''}</span>
       </button>`;
     })
     .join('');
@@ -363,19 +404,32 @@ function renderJournalRows() {
 
 function renderBalanceSummary() {
   const { totalDr, totalCr, diff, isBalanced } = summarizeLines(state.rows);
+  const meter = computeBalanceMeter(totalDr, totalCr);
+
   document.getElementById('sum-dr-text').textContent = formatBaht(totalDr);
   document.getElementById('sum-cr-text').textContent = formatBaht(totalCr);
 
+  const drBar = document.getElementById('balance-meter-dr');
+  const crBar = document.getElementById('balance-meter-cr');
+  const barCard = document.getElementById('balance-bar-card');
+  if (drBar && crBar) {
+    drBar.style.width = `${meter.drPct}%`;
+    crBar.style.width = `${meter.crPct}%`;
+  }
+  if (barCard) {
+    barCard.classList.toggle('is-balanced', meter.isBalanced);
+  }
+
   const pill = document.getElementById('balance-status-pill');
-  if (totalDr === 0 && totalCr === 0) {
+  if (meter.isEmpty) {
     pill.className = 'balance-status unbalanced';
     pill.textContent = 'รอระบุจำนวนเงิน';
   } else if (isBalanced) {
     pill.className = 'balance-status balanced';
-    pill.textContent = '✓ เดบิต = เครดิต ดุลกันพอดี';
+    pill.textContent = '⚖️ เดบิต = เครดิต สมดุลเป๊ะ';
   } else {
     pill.className = 'balance-status unbalanced';
-    pill.textContent = `ผลต่าง ${formatBaht(diff)} บาท`;
+    pill.textContent = `ผลต่าง ${formatBaht(diff)} ฿`;
   }
 }
 
@@ -391,7 +445,8 @@ function renderFeedbackPanel(c, evalResult, { revealedOnly = false } = {}) {
 
   if (revealedOnly) {
     banner.className = 'feedback-banner retry';
-    summaryEl.textContent = 'เปิดดูเฉลยละเอียด — ระบบจัดเคสนี้เข้าคิวทบทวนซ้ำในรอบถัดไปให้อัตโนมัติ';
+    summaryEl.textContent =
+      'เปิดดูเฉลยละเอียด — ระบบจัดเคสนี้เข้าคิวทบทวนซ้ำในรอบถัดไปให้อัตโนมัติ';
     scoreEl.textContent = 'โหมดศึกษาเฉลย';
     diagList.innerHTML = '';
   } else {
@@ -446,6 +501,15 @@ function renderFeedbackPanel(c, evalResult, { revealedOnly = false } = {}) {
   document.getElementById('solution-protip-text').textContent = c.proTip;
 }
 
+function startCategoryDrill(categoryId) {
+  startQueue('category', categoryId, 10);
+  switchView('drill');
+  startTimer();
+  const cat = getCategoryById(categoryId);
+  showToast(`เริ่มฝึกหมวด ${cat?.shortTitle || ''} ทั้ง 10 เคส`);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function renderLibraryView() {
   const stats = computeStats(CASES, CATEGORIES, state.progress, getLocalDateKey());
   const grid = document.getElementById('category-cards-grid');
@@ -457,7 +521,7 @@ function renderLibraryView() {
         <div>
           <div class="cat-card-top">
             <span class="cat-badge">หมวด ${cat.number} · ${escapeHtml(cat.badge)}</span>
-            <span class="num" style="font-size: 0.84rem; font-weight: 600">${cat.solved} / ${cat.total} เคส</span>
+            <span class="num" style="font-size: 0.84rem; font-weight: 700">${cat.solved} / ${cat.total} เคส</span>
           </div>
           <h3>${escapeHtml(cat.title)}</h3>
           <p>${escapeHtml(cat.description)}</p>
@@ -552,9 +616,42 @@ function renderFilteredCaseList() {
 function renderStatsAndReferenceView() {
   const stats = computeStats(CASES, CATEGORIES, state.progress, getLocalDateKey());
   document.getElementById('stat-solved-value').textContent = `${stats.solvedCount} / ${stats.totalCases}`;
-  document.getElementById('stat-streak-value').textContent = `${stats.streakDays} วัน (สูงสุด ${stats.bestStreakDays})`;
+  document.getElementById(
+    'stat-streak-value'
+  ).textContent = `${stats.streakDays} วัน (สูงสุด ${stats.bestStreakDays})`;
   document.getElementById('stat-minutes-value').textContent = `${stats.totalMinutes} นาที`;
   document.getElementById('stat-accuracy-value').textContent = `${stats.accuracyPct}%`;
+
+  const breakdownEl = document.getElementById('stats-category-breakdown');
+  if (breakdownEl) {
+    breakdownEl.innerHTML = stats.categoryStats
+      .map(
+        (cat) => `
+        <div class="mastery-row">
+          <div>
+            <div class="mastery-row-title">หมวด ${cat.number}: ${escapeHtml(cat.title)}</div>
+            <div style="font-size: 0.78rem; color: var(--ink-secondary)">
+              ${
+                cat.reviewDue > 0
+                  ? `รอทบทวนซ้ำ ${cat.reviewDue} เคส`
+                  : `ผ่านแล้ว ${cat.solved} จาก ${cat.total} เคส`
+              }
+            </div>
+          </div>
+          <div class="habit-actions">
+            <span class="mastery-row-meta">${cat.pct}% (${cat.solved}/${cat.total})</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-drill-category="${cat.id}">
+              ฝึกหมวดนี้ →
+            </button>
+          </div>
+          <div class="progress-track mastery-row-bar">
+            <div class="progress-fill" style="width: ${cat.pct}%"></div>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+  }
 
   renderCoaTable();
 }
@@ -609,6 +706,35 @@ function renderAll() {
 }
 
 /* ---------- User Actions ---------- */
+function evaluateCalculatorInput() {
+  const expr = document.getElementById('calc-expression-input').value;
+  const val = evaluateMathExpression(expr);
+  const out = document.getElementById('calc-result-output');
+  if (val === null) {
+    out.textContent = 'รูปแบบสูตรไม่ถูกต้อง ลองพิมพ์เช่น 50000 * 3% หรือ (125000-5000)/5';
+    return;
+  }
+  out.innerHTML = `ผลลัพธ์: <button type="button" class="insert-num-chip" data-insert-num="${val}">+ ใส่ยอด ${formatBaht(
+    val
+  )}</button>`;
+}
+
+function toggleCalculatorDrawer() {
+  const drawer = document.getElementById('calc-drawer');
+  drawer.hidden = !drawer.hidden;
+  if (isDesktopWorkbench()) {
+    state.desktopCalcCollapsed = drawer.hidden;
+  }
+  if (!drawer.hidden) {
+    document.getElementById('calc-expression-input').focus();
+  }
+}
+
+function toggleHintDrawer() {
+  const drawer = document.getElementById('hint-drawer');
+  drawer.hidden = !drawer.hidden;
+}
+
 function insertAmountIntoActiveRow(numValue) {
   const formatted = formatBaht(numValue);
   let targetIdx = state.rows.findIndex((r) => String(r.amount).trim() === '');
@@ -715,31 +841,36 @@ function bindEvents() {
     renderQueueBar();
   });
 
-  document.getElementById('toggle-hint-btn').addEventListener('click', () => {
-    const drawer = document.getElementById('hint-drawer');
-    drawer.hidden = !drawer.hidden;
+  // Tappable Scenario Numbers -> Calculator
+  document.getElementById('case-scenario-text').addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-scenario-num]');
+    if (!chip) return;
+    const numVal = parseBaht(chip.dataset.scenarioNum);
+    if (!Number.isFinite(numVal) || numVal <= 0) return;
+
+    const calcDrawer = document.getElementById('calc-drawer');
+    const calcInput = document.getElementById('calc-expression-input');
+    const calcOut = document.getElementById('calc-result-output');
+
+    calcDrawer.hidden = false;
+    calcInput.value = String(numVal);
+    calcOut.innerHTML = `ยอดที่เลือก: <button type="button" class="insert-num-chip" data-insert-num="${numVal}">+ ใส่ยอด ${formatBaht(
+      numVal
+    )}</button> <span style="font-size:0.78rem">หรือกดปุ่มลัด VAT / หัก ณ ที่จ่าย ด้านบน</span>`;
+    showToast(`ส่งยอด ${formatBaht(numVal)} เข้าเครื่องคิดเลขแล้ว`);
   });
 
-  document.getElementById('toggle-calc-btn').addEventListener('click', () => {
-    const drawer = document.getElementById('calc-drawer');
-    drawer.hidden = !drawer.hidden;
-    if (!drawer.hidden) {
-      document.getElementById('calc-expression-input').focus();
-    }
-  });
+  document.getElementById('toggle-hint-btn').addEventListener('click', toggleHintDrawer);
+  document.getElementById('toggle-calc-btn').addEventListener('click', toggleCalculatorDrawer);
 
   // Calculator actions
-  document.getElementById('calc-eval-btn').addEventListener('click', () => {
-    const expr = document.getElementById('calc-expression-input').value;
-    const val = evaluateMathExpression(expr);
-    const out = document.getElementById('calc-result-output');
-    if (val === null) {
-      out.textContent = 'รูปแบบสูตรไม่ถูกต้อง ลองพิมพ์เช่น 50000 * 3% หรือ (125000-5000)/5';
-      return;
+  document.getElementById('calc-eval-btn').addEventListener('click', evaluateCalculatorInput);
+
+  document.getElementById('calc-expression-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      evaluateCalculatorInput();
     }
-    out.innerHTML = `ผลลัพธ์: <button type="button" class="insert-num-chip" data-insert-num="${val}">+ ใส่ยอด ${formatBaht(
-      val
-    )}</button>`;
   });
 
   document.getElementById('calc-drawer').addEventListener('click', (e) => {
@@ -750,7 +881,7 @@ function bindEvents() {
       const res = computeThaiTaxQuick(baseNum, taxBtn.dataset.taxMode);
       const out = document.getElementById('calc-result-output');
       if (!res) {
-        out.textContent = 'กรุณาพิมพ์ตัวเลขตั้งต้นในช่องด้านบนก่อนกดปุ่มลัดภาษีครับ';
+        out.textContent = 'กรุณาแตะตัวเลขในโจทย์หรือพิมพ์ยอดตั้งต้นในช่องด้านบนก่อนครับ';
         return;
       }
       if (taxBtn.dataset.taxMode === 'vat7' || taxBtn.dataset.taxMode === 'extractVat7') {
@@ -883,16 +1014,20 @@ function bindEvents() {
     }
   });
 
-  rowsContainer.addEventListener('blur', (e) => {
-    if (e.target.matches('[data-action="input-amount"]')) {
-      const idx = Number(e.target.dataset.idx);
-      const val = parseBaht(state.rows[idx]?.amount);
-      if (Number.isFinite(val) && val > 0) {
-        state.rows[idx].amount = formatBaht(val);
-        e.target.value = state.rows[idx].amount;
+  rowsContainer.addEventListener(
+    'blur',
+    (e) => {
+      if (e.target.matches('[data-action="input-amount"]')) {
+        const idx = Number(e.target.dataset.idx);
+        const val = parseBaht(state.rows[idx]?.amount);
+        if (Number.isFinite(val) && val > 0) {
+          state.rows[idx].amount = formatBaht(val);
+          e.target.value = state.rows[idx].amount;
+        }
       }
-    }
-  }, true);
+    },
+    true
+  );
 
   document.getElementById('add-journal-row-btn').addEventListener('click', () => {
     state.rows.push({ side: 'Cr', accountCode: '', amount: '' });
@@ -920,21 +1055,24 @@ function bindEvents() {
       (cat) => `<option value="${cat.id}">หมวด ${cat.number}: ${escapeHtml(cat.shortTitle)}</option>`
     ).join('');
 
-  ['library-search-input', 'library-category-select', 'library-status-select', 'library-difficulty-select'].forEach(
-    (id) => {
-      document.getElementById(id).addEventListener('input', renderFilteredCaseList);
-      document.getElementById(id).addEventListener('change', renderFilteredCaseList);
-    }
-  );
+  [
+    'library-search-input',
+    'library-category-select',
+    'library-status-select',
+    'library-difficulty-select'
+  ].forEach((id) => {
+    document.getElementById(id).addEventListener('input', renderFilteredCaseList);
+    document.getElementById(id).addEventListener('change', renderFilteredCaseList);
+  });
 
   document.getElementById('category-cards-grid').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-drill-category]');
-    if (!btn) return;
-    startQueue('category', btn.dataset.drillCategory, 10);
-    switchView('drill');
-    startTimer();
-    const cat = getCategoryById(btn.dataset.drillCategory);
-    showToast(`เริ่มฝึกหมวด ${cat?.shortTitle || ''} ทั้ง 10 เคส`);
+    if (btn) startCategoryDrill(btn.dataset.drillCategory);
+  });
+
+  document.getElementById('stats-category-breakdown').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-drill-category]');
+    if (btn) startCategoryDrill(btn.dataset.drillCategory);
   });
 
   document.getElementById('library-case-list').addEventListener('click', (e) => {
@@ -982,7 +1120,8 @@ function bindEvents() {
   });
 
   document.getElementById('reset-progress-btn').addEventListener('click', () => {
-    if (!window.confirm('ต้องการล้างสถิติและประวัติการทำโจทย์ทั้งหมดเพื่อเริ่มใหม่ใช่หรือไม่?')) return;
+    if (!window.confirm('ต้องการล้างสถิติและประวัติการทำโจทย์ทั้งหมดเพื่อเริ่มใหม่ใช่หรือไม่?'))
+      return;
     pauseTimer();
     state.progress = resetProgress();
     syncSessionRemainingFromToday();
@@ -991,11 +1130,27 @@ function bindEvents() {
     showToast('ล้างประวัติการฝึกเรียบร้อยแล้ว');
   });
 
-  // Keyboard shortcut: Ctrl/Cmd + Enter checks answer
+  // Keyboard shortcuts (layout-independent via e.code for Thai/English keyboards)
   document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && state.activeView === 'drill') {
+    if (e.isComposing || state.activeView !== 'drill') return;
+
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
       handleCheckAnswer();
+      return;
+    }
+
+    if (e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (e.code === 'KeyC') {
+        e.preventDefault();
+        toggleCalculatorDrawer();
+      } else if (e.code === 'KeyH') {
+        e.preventDefault();
+        toggleHintDrawer();
+      } else if (e.code === 'KeyN') {
+        e.preventDefault();
+        handleNextCase();
+      }
     }
   });
 

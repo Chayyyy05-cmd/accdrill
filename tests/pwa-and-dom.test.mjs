@@ -107,3 +107,31 @@ test('main.css implements Tactile FinTech tokens, mobile bottom dock, 960px spli
   assert.match(css, /@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/, 'Stylesheet must honor prefers-reduced-motion');
   assert.doesNotMatch(css, /background-clip:\s*text/i, 'Avoid gradient text headline trope');
 });
+
+test('app.js wires scenario number chips, live balance meter, category breakdown, keyboard shortcuts, and valid DOM IDs', () => {
+  const appPath = path.join(ROOT, 'src/ui/app.js');
+  const htmlPath = path.join(ROOT, 'index.html');
+  const appJs = fs.readFileSync(appPath, 'utf8');
+  const html = fs.readFileSync(htmlPath, 'utf8');
+
+  assert.match(appJs, /from\s+['"]\.\.\/core\/scenario-chips\.js['"]/);
+  assert.match(appJs, /renderScenarioWithChips/);
+  assert.match(appJs, /computeBalanceMeter/);
+  assert.match(appJs, /data-scenario-num/);
+  assert.match(appJs, /balance-meter-dr/);
+  assert.match(appJs, /balance-meter-cr/);
+  assert.match(appJs, /stats-category-breakdown/);
+  assert.match(appJs, /meta-theme-color/);
+  assert.match(appJs, /KeyC/);
+  assert.match(appJs, /KeyH/);
+  assert.match(appJs, /KeyN/);
+
+  // Every literal getElementById('...') in app.js must exist in index.html
+  const htmlIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  const referencedIds = [...appJs.matchAll(/getElementById\(\s*['"]([^'"]+)['"]\s*\)/g)].map(
+    (m) => m[1]
+  );
+  for (const refId of referencedIds) {
+    assert.ok(htmlIds.has(refId), `app.js references #${refId} which is missing in index.html`);
+  }
+});

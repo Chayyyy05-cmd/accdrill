@@ -8,6 +8,7 @@ const PRECACHE_ASSETS = [
   './src/ui/app.js',
   './src/core/calculator.js',
   './src/core/evaluator.js',
+  './src/core/scenario-chips.js',
   './src/core/session.js',
   './src/core/storage.js',
   './src/data/accounts.js',

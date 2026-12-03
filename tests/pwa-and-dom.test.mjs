@@ -135,3 +135,58 @@ test('app.js wires scenario number chips, live balance meter, category breakdown
     assert.ok(htmlIds.has(refId), `app.js references #${refId} which is missing in index.html`);
   }
 });
+
+test('CSS enforces global [hidden] override, >=42px mobile tap targets, dark side-btn contrast, and non-overflowing split journal rows', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'src/styles/main.css'), 'utf8');
+
+  // 1. Global [hidden] rule prevents .btn / .icon-btn display:inline-flex from overriding hidden attribute
+  assert.match(css, /(?:^|\n)\[hidden\]\s*\{\s*display:\s*none\s*!important;/);
+
+  // 2. Mobile (< 680px) interactive tap targets must be at least 42px
+  const preTabletCss = css.split('@media (min-width: 680px)')[0];
+  for (const selector of [
+    '.timer-pill',
+    '.icon-btn',
+    '.queue-dot',
+    '.btn-sm',
+    '.tax-chip',
+    '.insert-num-chip',
+    '.account-chip',
+    '.side-toggle',
+    '.remove-row-btn'
+  ]) {
+    const escaped = selector.replace('.', '\\.');
+    const blockMatch = preTabletCss.match(new RegExp(`(?:^|\\n)\\s*${escaped}\\s*\\{([\\s\\S]*?)\\}`));
+    assert.ok(blockMatch, `Missing mobile rule block for ${selector}`);
+    const heightMatch = blockMatch[1].match(/(?:min-height|height):\s*(\d+)px/);
+    assert.ok(
+      heightMatch && Number(heightMatch[1]) >= 42,
+      `${selector} mobile height/min-height must be >= 42px, got: ${heightMatch?.[0] || 'none'}`
+    );
+  }
+
+  // 3. Inactive .side-btn uses --ink-secondary (not --ink-muted) for >= 4.5:1 dark mode contrast
+  const sideBtnBlock = preTabletCss.match(/\.side-btn\s*\{([\s\S]*?)\}/);
+  assert.ok(sideBtnBlock && /color:\s*var\(--ink-secondary\)/.test(sideBtnBlock[1]));
+
+  // 4. 4-column single-row .journal-row is bounded so 960px-1139px split right pane does not overflow
+  assert.match(css, /@media\s*\(\s*min-width:\s*1140px\s*\)/);
+});
+
+test('ARIA states, progressbar attributes, % chip handler, and keydown repeat/shift guards are wired', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const appJs = fs.readFileSync(path.join(ROOT, 'src/ui/app.js'), 'utf8');
+
+  assert.match(html, /id="today-progress-track"[^>]*role="progressbar"/);
+  assert.match(html, /aria-valuenow="0"/);
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /aria-current="page"/);
+
+  assert.match(appJs, /applyScenarioChipToCalculator/);
+  assert.match(appJs, /aria-current/);
+  assert.match(appJs, /aria-pressed/);
+  assert.match(appJs, /aria-expanded/);
+  assert.match(appJs, /aria-valuenow/);
+  assert.match(appJs, /e\.repeat/);
+  assert.match(appJs, /!e\.shiftKey/);
+});

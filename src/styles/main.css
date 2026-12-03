@@ -110,6 +110,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
@@ -234,7 +238,7 @@ input[type='text'].amount-input,
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
-  min-height: 38px;
+  min-height: 42px;
   padding: 0.34rem 0.78rem;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--border-strong);
@@ -262,7 +266,7 @@ input[type='text'].amount-input,
   align-items: center;
   justify-content: center;
   gap: 0.32rem;
-  min-height: 38px;
+  min-height: 42px;
   padding: 0.38rem 0.72rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-strong);
@@ -464,15 +468,15 @@ input[type='text'].amount-input,
 }
 
 .queue-dot {
-  min-width: 36px;
-  height: 34px;
-  padding: 0 0.55rem;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0 0.6rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-strong);
   background: var(--surface-subtle);
   color: var(--ink-secondary);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
@@ -558,9 +562,9 @@ input[type='text'].amount-input,
 }
 
 .btn-sm {
-  min-height: 36px;
-  padding: 0.36rem 0.78rem;
-  font-size: 0.8rem;
+  min-height: 42px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.81rem;
   font-weight: 600;
 }
 
@@ -779,9 +783,9 @@ input[type='text'].amount-input,
 }
 
 .tax-chip {
-  min-height: 34px;
-  padding: 0.28rem 0.62rem;
-  font-size: 0.76rem;
+  min-height: 42px;
+  padding: 0.34rem 0.7rem;
+  font-size: 0.78rem;
 }
 
 .calc-result-box {
@@ -789,7 +793,7 @@ input[type='text'].amount-input,
   align-items: center;
   gap: 0.45rem;
   flex-wrap: wrap;
-  min-height: 2rem;
+  min-height: 2.2rem;
   padding: 0.45rem 0.65rem;
   border-radius: var(--radius-sm);
   background: var(--surface-card);
@@ -802,8 +806,8 @@ input[type='text'].amount-input,
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  min-height: 32px;
-  padding: 0.22rem 0.65rem;
+  min-height: 42px;
+  padding: 0.28rem 0.72rem;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--brand-forest);
   background: var(--brand-forest-soft);
@@ -870,10 +874,10 @@ input[type='text'].amount-input,
   background: var(--surface-subtle);
   color: var(--ink-primary);
   border-radius: var(--radius-pill);
-  min-height: 36px;
-  padding: 0.32rem 0.72rem;
+  min-height: 42px;
+  padding: 0.36rem 0.78rem;
   font-family: var(--font-sans);
-  font-size: 0.81rem;
+  font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
@@ -915,7 +919,7 @@ input[type='text'].amount-input,
 
 .journal-row {
   display: grid;
-  grid-template-columns: 96px 1fr 38px;
+  grid-template-columns: 96px 1fr 42px;
   grid-template-rows: auto auto;
   gap: 0.48rem;
   align-items: center;
@@ -968,7 +972,7 @@ input[type='text'].amount-input,
 .side-toggle {
   display: inline-grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 40px;
+  min-height: 42px;
   border-radius: var(--radius-pill);
   padding: 2px;
   border: 1px solid var(--border-strong);
@@ -983,7 +987,7 @@ input[type='text'].amount-input,
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   cursor: pointer;
   transition: background-color 0.14s ease, color 0.14s ease;
 }
@@ -1028,8 +1032,8 @@ input[type='text'].amount-input,
 }
 
 .remove-row-btn {
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   border-radius: var(--radius-pill);
   border: 1px solid transparent;
   background: transparent;
@@ -1631,19 +1635,17 @@ input[type='text'].amount-input,
     display: block;
   }
 
-  .journal-row {
-    grid-template-columns: 102px minmax(180px, 1fr) 170px 38px;
-    grid-template-rows: auto;
+  .timer-pill,
+  .icon-btn {
+    min-height: 38px;
   }
 
-  .journal-row .account-select,
-  .journal-row .amount-input,
-  .journal-row .remove-row-btn {
-    grid-column: auto;
-  }
-
-  .journal-row.is-cr {
-    margin-left: 1.35rem;
+  .btn-sm,
+  .account-chip,
+  .tax-chip,
+  .insert-num-chip,
+  .queue-dot {
+    min-height: 36px;
   }
 
   .studio-actions {
@@ -1663,6 +1665,23 @@ input[type='text'].amount-input,
 
   .stats-summary-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 680px) and (max-width: 959px) {
+  .journal-row {
+    grid-template-columns: 102px minmax(180px, 1fr) 170px 38px;
+    grid-template-rows: auto;
+  }
+
+  .journal-row .account-select,
+  .journal-row .amount-input,
+  .journal-row .remove-row-btn {
+    grid-column: auto;
+  }
+
+  .journal-row.is-cr {
+    margin-left: 1.35rem;
   }
 }
 
@@ -1713,7 +1732,7 @@ input[type='text'].amount-input,
   /* 2-Pane Sticky Split Accounting Workbench */
   .drill-workbench {
     display: grid;
-    grid-template-columns: minmax(350px, 5fr) minmax(460px, 7fr);
+    grid-template-columns: minmax(340px, 5fr) minmax(440px, 7fr);
     gap: 1.35rem;
     align-items: start;
   }
@@ -1740,6 +1759,23 @@ input[type='text'].amount-input,
     left: auto;
     right: 1.4rem;
     transform: none;
+  }
+}
+
+@media (min-width: 1140px) {
+  .journal-row {
+    grid-template-columns: 98px minmax(150px, 1fr) 155px 38px;
+    grid-template-rows: auto;
+  }
+
+  .journal-row .account-select,
+  .journal-row .amount-input,
+  .journal-row .remove-row-btn {
+    grid-column: auto;
+  }
+
+  .journal-row.is-cr {
+    margin-left: 1.15rem;
   }
 }
 

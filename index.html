@@ -51,7 +51,7 @@
         </div>
 
         <nav id="primary-nav" class="nav-bar" aria-label="เมนูหลักของแอป">
-          <button type="button" id="nav-drill-tab" class="nav-tab is-active" data-view="drill">
+          <button type="button" id="nav-drill-tab" class="nav-tab is-active" data-view="drill" aria-current="page">
             <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path
                 d="M4 4.5A1.5 1.5 0 0 1 5.5 3h9A1.5 1.5 0 0 1 16 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 15.5v-11Z"
@@ -141,7 +141,15 @@
                 </span>
                 <span id="mastery-summary-label" class="num">ผ่านแล้ว 0 / 50 เคส</span>
               </div>
-              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+              <div
+                id="today-progress-track"
+                class="progress-track"
+                role="progressbar"
+                aria-label="ความคืบหน้าเวลาฝึก 15 นาทีประจำวัน"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
                 <div id="today-progress-fill" class="progress-fill" style="width: 0%"></div>
               </div>
             </div>
@@ -161,7 +169,7 @@
 
           <div class="queue-bar">
             <div id="queue-dots-container" class="queue-dots" aria-label="ลำดับเคสในชุดฝึกปัจจุบัน"></div>
-            <button type="button" id="bookmark-case-btn" class="icon-btn bookmark-pill">
+            <button type="button" id="bookmark-case-btn" class="icon-btn bookmark-pill" aria-pressed="false">
               ☆ เก็บไว้ทบทวน
             </button>
           </div>
@@ -195,10 +203,22 @@
 
               <div class="helper-toolbar">
                 <div class="habit-actions">
-                  <button type="button" id="toggle-hint-btn" class="btn btn-ghost btn-sm">
+                  <button
+                    type="button"
+                    id="toggle-hint-btn"
+                    class="btn btn-ghost btn-sm"
+                    aria-expanded="false"
+                    aria-controls="hint-drawer"
+                  >
                     💡 คำใบ้แนวคิด
                   </button>
-                  <button type="button" id="toggle-calc-btn" class="btn btn-secondary btn-sm">
+                  <button
+                    type="button"
+                    id="toggle-calc-btn"
+                    class="btn btn-secondary btn-sm"
+                    aria-expanded="false"
+                    aria-controls="calc-drawer"
+                  >
                     🧮 เครื่องคิดเลขภาษี &amp; ทดเลข
                   </button>
                 </div>

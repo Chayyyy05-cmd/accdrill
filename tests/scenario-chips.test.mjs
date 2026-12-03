@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { escapeHtml, renderScenarioWithChips, computeBalanceMeter } from '../src/core/scenario-chips.js';
+import {
+  escapeHtml,
+  renderScenarioWithChips,
+  computeBalanceMeter,
+  applyScenarioChipToCalculator
+} from '../src/core/scenario-chips.js';
 
 test('renderScenarioWithChips wraps Baht amounts and percentages with normalized data-scenario-num', () => {
   const raw = 'ซื้อสินค้า 50,000 บาท บวก VAT 7% รวมเป็นเงิน 53,500.50 บาท';
@@ -40,4 +45,27 @@ test('computeBalanceMeter handles empty, unbalanced, and balanced Dr/Cr totals c
   assert.equal(partial.crPct, 25);
   assert.equal(partial.isBalanced, false);
   assert.equal(partial.isEmpty, false);
+});
+
+test('applyScenarioChipToCalculator composes base * rate% when tapping percentage chip and never offers bare rate as Baht', () => {
+  const bahtTap = applyScenarioChipToCalculator('', '100000', false);
+  assert.deepEqual(bahtTap, {
+    nextExpr: '100000',
+    insertValue: 100000,
+    needsBaseHint: false
+  });
+
+  const pctAfterBaht = applyScenarioChipToCalculator('100000', '10', true);
+  assert.deepEqual(pctAfterBaht, {
+    nextExpr: '100000 * 10%',
+    insertValue: 10000,
+    needsBaseHint: false
+  });
+
+  const pctAlone = applyScenarioChipToCalculator('', '7', true);
+  assert.deepEqual(pctAlone, {
+    nextExpr: '7%',
+    insertValue: null,
+    needsBaseHint: true
+  });
 });

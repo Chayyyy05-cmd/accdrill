@@ -1,3 +1,5 @@
+import { evaluateMathExpression, parseBaht } from './calculator.js';
+
 export function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -14,6 +16,36 @@ export function renderScenarioWithChips(scenarioText) {
     const normalized = rawNum.replace(/,/g, '');
     return `<button type="button" class="scenario-num-chip" data-scenario-num="${normalized}" title="แตะเพื่อส่งยอดเข้าเครื่องคิดเลข">${fullMatch}</button>`;
   });
+}
+
+export function applyScenarioChipToCalculator(currentExpr, rawChipNum, isPercent = false) {
+  const numVal = parseBaht(rawChipNum);
+  if (!Number.isFinite(numVal) || numVal <= 0) {
+    return { nextExpr: String(currentExpr || ''), insertValue: null, needsBaseHint: false };
+  }
+
+  if (!isPercent) {
+    return { nextExpr: String(numVal), insertValue: numVal, needsBaseHint: false };
+  }
+
+  const trimmed = String(currentExpr || '').trim();
+  const existingVal = evaluateMathExpression(trimmed) ?? parseBaht(trimmed);
+  if (Number.isFinite(existingVal) && existingVal > 0 && !trimmed.endsWith('%')) {
+    const baseStr = /^[0-9.,\s]+$/.test(trimmed) ? String(existingVal) : `(${trimmed})`;
+    const nextExpr = `${baseStr} * ${numVal}%`;
+    const evaluated = evaluateMathExpression(nextExpr);
+    return {
+      nextExpr,
+      insertValue: evaluated,
+      needsBaseHint: false
+    };
+  }
+
+  return {
+    nextExpr: `${numVal}%`,
+    insertValue: null,
+    needsBaseHint: true
+  };
 }
 
 export function computeBalanceMeter(totalDr, totalCr) {

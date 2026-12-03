@@ -10,7 +10,8 @@ import { summarizeLines, evaluateJournalSubmission } from '../core/evaluator.js'
 import {
   escapeHtml,
   renderScenarioWithChips,
-  computeBalanceMeter
+  computeBalanceMeter,
+  applyScenarioChipToCalculator
 } from '../core/scenario-chips.js';
 import {
   DAILY_TARGET_SECONDS,
@@ -60,6 +61,19 @@ function showToast(message) {
   showToast._tid = setTimeout(() => {
     el.hidden = true;
   }, 3200);
+}
+
+function syncDrawerAria() {
+  const hintDrawer = document.getElementById('hint-drawer');
+  const calcDrawer = document.getElementById('calc-drawer');
+  const hintBtn = document.getElementById('toggle-hint-btn');
+  const calcBtn = document.getElementById('toggle-calc-btn');
+  if (hintBtn && hintDrawer) {
+    hintBtn.setAttribute('aria-expanded', String(!hintDrawer.hidden));
+  }
+  if (calcBtn && calcDrawer) {
+    calcBtn.setAttribute('aria-expanded', String(!calcDrawer.hidden));
+  }
 }
 
 function inferInitialSide(accountCode) {
@@ -149,6 +163,7 @@ function renderTimerPill() {
   if (!btn || !icon || !digits) return;
 
   btn.classList.toggle('is-running', state.timerRunning);
+  btn.setAttribute('aria-pressed', String(state.timerRunning));
   icon.textContent = state.timerRunning ? '⏸' : '▶';
   digits.textContent = formatDurationMMSS(state.sessionRemainingSeconds);
 }
@@ -241,6 +256,7 @@ function loadCaseIntoStudio(caseId, { autoStartTimer = false } = {}) {
     : true;
   document.getElementById('feedback-panel').hidden = true;
   document.getElementById('next-case-btn').hidden = true;
+  syncDrawerAria();
   resetCalculatorPrompt();
 
   if (autoStartTimer) startTimer();
@@ -263,6 +279,10 @@ function renderHeaderAndHabitStats() {
     'mastery-summary-label'
   ).textContent = `ผ่านแล้ว ${stats.solvedCount} / ${stats.totalCases} เคส`;
   document.getElementById('today-progress-fill').style.width = `${stats.todayPct}%`;
+  const track = document.getElementById('today-progress-track');
+  if (track) {
+    track.setAttribute('aria-valuenow', String(stats.todayPct));
+  }
   document.getElementById('review-due-count').textContent = String(stats.reviewDueCount);
 }
 
@@ -273,17 +293,19 @@ function renderQueueBar() {
     .map((c, idx) => {
       const entry = cp[c.id];
       const classes = ['queue-dot'];
-      if (c.id === state.currentCaseId) classes.push('is-current');
+      const isCurrent = c.id === state.currentCaseId;
+      if (isCurrent) classes.push('is-current');
       else if (entry?.needsReview) classes.push('is-review');
       else if (entry?.solved) classes.push('is-solved');
-      return `<button type="button" class="${classes.join(' ')}" data-queue-idx="${idx}" title="${escapeHtml(
-        c.title
-      )}">${idx + 1}</button>`;
+      return `<button type="button" class="${classes.join(' ')}" data-queue-idx="${idx}" ${
+        isCurrent ? 'aria-current="step"' : ''
+      } title="${escapeHtml(c.title)}">${idx + 1}</button>`;
     })
     .join('');
 
   const isBookmarked = (state.progress.bookmarks || []).includes(state.currentCaseId);
   const bmBtn = document.getElementById('bookmark-case-btn');
+  bmBtn.setAttribute('aria-pressed', String(isBookmarked));
   bmBtn.textContent = isBookmarked ? '★ เก็บไว้ทบทวนแล้ว' : '☆ เก็บไว้ทบทวน';
 }
 
@@ -328,7 +350,7 @@ function renderAccountPool() {
       const isUsed = usedSet.has(code);
       return `<button type="button" class="account-chip ${
         isUsed ? 'is-used' : ''
-      }" data-pick-account="${code}">
+      }" data-pick-account="${code}" aria-pressed="${isUsed}">
         <span class="chip-code">${code}</span>
         <span>${escapeHtml(acc?.name || code)}${isUsed ? ' ✓' : ''}</span>
       </button>`;
@@ -349,6 +371,7 @@ function renderJournalRows() {
       const rowClasses = ['journal-row'];
       if (row.side === 'Cr') rowClasses.push('is-cr');
       if (status) rowClasses.push(`status-${status}`);
+      const isDr = row.side === 'Dr';
 
       const optionsHtml = [
         `<option value="">— เลือกชื่อบัญชี —</option>`,
@@ -365,11 +388,11 @@ function renderJournalRows() {
         <div class="${rowClasses.join(' ')}" data-row-index="${idx}">
           <div class="side-toggle" role="group" aria-label="เลือกด้านเดบิตหรือเครดิต บรรทัดที่ ${idx + 1}">
             <button type="button" class="side-btn ${
-              row.side === 'Dr' ? 'active-dr' : ''
-            }" data-action="set-side" data-side="Dr" data-idx="${idx}">Dr.</button>
+              isDr ? 'active-dr' : ''
+            }" data-action="set-side" data-side="Dr" data-idx="${idx}" aria-pressed="${isDr}">Dr.</button>
             <button type="button" class="side-btn ${
-              row.side === 'Cr' ? 'active-cr' : ''
-            }" data-action="set-side" data-side="Cr" data-idx="${idx}">Cr.</button>
+              !isDr ? 'active-cr' : ''
+            }" data-action="set-side" data-side="Cr" data-idx="${idx}" aria-pressed="${!isDr}">Cr.</button>
           </div>
           <select class="account-select" data-action="select-account" data-idx="${idx}" aria-label="ชื่อบัญชีบรรทัดที่ ${
             idx + 1
@@ -687,7 +710,13 @@ function switchView(viewName) {
   document.getElementById('view-stats').hidden = viewName !== 'stats';
 
   document.querySelectorAll('.nav-tab').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.view === viewName);
+    const isActive = btn.dataset.view === viewName;
+    btn.classList.toggle('is-active', isActive);
+    if (isActive) {
+      btn.setAttribute('aria-current', 'page');
+    } else {
+      btn.removeAttribute('aria-current');
+    }
   });
 
   if (viewName === 'library') renderLibraryView();
@@ -725,6 +754,7 @@ function toggleCalculatorDrawer() {
   if (isDesktopWorkbench()) {
     state.desktopCalcCollapsed = drawer.hidden;
   }
+  syncDrawerAria();
   if (!drawer.hidden) {
     document.getElementById('calc-expression-input').focus();
   }
@@ -733,6 +763,7 @@ function toggleCalculatorDrawer() {
 function toggleHintDrawer() {
   const drawer = document.getElementById('hint-drawer');
   drawer.hidden = !drawer.hidden;
+  syncDrawerAria();
 }
 
 function insertAmountIntoActiveRow(numValue) {
@@ -841,23 +872,40 @@ function bindEvents() {
     renderQueueBar();
   });
 
-  // Tappable Scenario Numbers -> Calculator
+  // Tappable Scenario Numbers & Percentages -> Calculator
   document.getElementById('case-scenario-text').addEventListener('click', (e) => {
     const chip = e.target.closest('[data-scenario-num]');
     if (!chip) return;
-    const numVal = parseBaht(chip.dataset.scenarioNum);
-    if (!Number.isFinite(numVal) || numVal <= 0) return;
 
     const calcDrawer = document.getElementById('calc-drawer');
     const calcInput = document.getElementById('calc-expression-input');
     const calcOut = document.getElementById('calc-result-output');
+    const isPercent = chip.textContent.trim().endsWith('%');
+
+    const applied = applyScenarioChipToCalculator(
+      calcInput.value,
+      chip.dataset.scenarioNum,
+      isPercent
+    );
 
     calcDrawer.hidden = false;
-    calcInput.value = String(numVal);
-    calcOut.innerHTML = `ยอดที่เลือก: <button type="button" class="insert-num-chip" data-insert-num="${numVal}">+ ใส่ยอด ${formatBaht(
-      numVal
-    )}</button> <span style="font-size:0.78rem">หรือกดปุ่มลัด VAT / หัก ณ ที่จ่าย ด้านบน</span>`;
-    showToast(`ส่งยอด ${formatBaht(numVal)} เข้าเครื่องคิดเลขแล้ว`);
+    syncDrawerAria();
+    calcInput.value = applied.nextExpr;
+
+    if (applied.needsBaseHint) {
+      calcOut.textContent = `แตะยอดเงินตั้งต้นในโจทย์ก่อน แล้วแตะ ${applied.nextExpr} เพื่อคำนวณอัตโนมัติ`;
+      showToast(`เลือกอัตรา ${applied.nextExpr} — แตะยอดเงินตั้งต้นเพื่อคำนวณได้เลย`);
+      return;
+    }
+
+    if (applied.insertValue !== null) {
+      calcOut.innerHTML = `ผลลัพธ์: <button type="button" class="insert-num-chip" data-insert-num="${
+        applied.insertValue
+      }">+ ใส่ยอด ${formatBaht(
+        applied.insertValue
+      )}</button> <span style="font-size:0.78rem">หรือกดปุ่มลัด VAT / หัก ณ ที่จ่าย ด้านบน</span>`;
+      showToast(`คำนวณยอด ${formatBaht(applied.insertValue)} พร้อมส่งลงตารางแล้ว`);
+    }
   });
 
   document.getElementById('toggle-hint-btn').addEventListener('click', toggleHintDrawer);
@@ -1132,7 +1180,7 @@ function bindEvents() {
 
   // Keyboard shortcuts (layout-independent via e.code for Thai/English keyboards)
   document.addEventListener('keydown', (e) => {
-    if (e.isComposing || state.activeView !== 'drill') return;
+    if (e.repeat || e.isComposing || state.activeView !== 'drill') return;
 
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
@@ -1140,7 +1188,7 @@ function bindEvents() {
       return;
     }
 
-    if (e.altKey && !e.ctrlKey && !e.metaKey) {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
       if (e.code === 'KeyC') {
         e.preventDefault();
         toggleCalculatorDrawer();

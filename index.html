@@ -8,7 +8,7 @@
       name="description"
       content="ฝึกบันทึกสมุดรายวันและภาษีบัญชีไทยวันละ 15 นาที ครบ 50 เคส 5 หมวด (VAT 7%, หัก ณ ที่จ่าย, Payroll, สินทรัพย์ถาวร, ปรับปรุงปิดงบ) แบบ Offline PWA"
     />
-    <meta name="theme-color" content="#145346" />
+    <meta id="meta-theme-color" name="theme-color" content="#163300" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="AccDrill" />
@@ -28,7 +28,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./src/styles/main.css" />
@@ -41,18 +41,56 @@
             src="./assets/icons/icon-192.png"
             alt="ตราสัญลักษณ์สมุดบัญชี AccDrill"
             class="brand-logo"
-            width="40"
-            height="40"
+            width="38"
+            height="38"
           />
-          <div>
+          <div class="brand-copy">
             <h1 class="brand-title">AccDrill</h1>
             <p class="brand-subtitle">ฝึกบัญชีไทยวันละ 15 นาที · 50 เคส 5 หมวด</p>
           </div>
         </div>
 
+        <nav id="primary-nav" class="nav-bar" aria-label="เมนูหลักของแอป">
+          <button type="button" id="nav-drill-tab" class="nav-tab is-active" data-view="drill">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M4 4.5A1.5 1.5 0 0 1 5.5 3h9A1.5 1.5 0 0 1 16 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 15.5v-11Z"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path d="M7 7.5h6M7 10.5h6M7 13.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <span class="nav-label">ฝึกวันนี้</span>
+            <span id="nav-drill-badge" class="tab-count">15m</span>
+          </button>
+
+          <button type="button" id="nav-library-tab" class="nav-tab" data-view="library">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="3" y="3.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+              <rect x="11" y="3.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+              <rect x="3" y="11" width="6" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+              <rect x="11" y="11" width="6" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <span class="nav-label">คลัง 50 เคส</span>
+            <span id="nav-library-badge" class="tab-count">0/50</span>
+          </button>
+
+          <button type="button" id="nav-stats-tab" class="nav-tab" data-view="stats">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M4 15.5V10.5M10 15.5V5M16 15.5V8"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="nav-label">สถิติ &amp; สูตรภาษี</span>
+          </button>
+        </nav>
+
         <div class="header-controls">
           <span id="header-streak-chip" class="streak-chip" title="จำนวนวันฝึกต่อเนื่อง">
-            🔥 <span id="streak-count-text" class="num">0</span> วัน
+            🔥 <span id="streak-count-text" class="num">0</span><span class="streak-unit"> วัน</span>
           </span>
 
           <button
@@ -73,229 +111,261 @@
             hidden
             title="ติดตั้ง AccDrill ลงหน้าจอหลัก"
           >
-            ⬇ ติดตั้งแอป
+            ⬇ ติดตั้ง
           </button>
 
           <button
             type="button"
             id="theme-toggle-btn"
-            class="icon-btn"
+            class="icon-btn theme-btn"
             aria-label="สลับโหมดสีหน้าจอ"
-            title="สลับโหมดกระดาษสว่าง / หมึกเข้ม"
+            title="สลับโหมดสว่าง / โหมดมืด"
           >
-            ◐ โหมดสี
+            ◐ <span class="theme-label">โหมดสี</span>
           </button>
         </div>
       </div>
-
-      <nav class="nav-bar" aria-label="เมนูหลักของแอป">
-        <button type="button" id="nav-drill-tab" class="nav-tab is-active" data-view="drill">
-          สมุดฝึกประจำวัน
-          <span id="nav-drill-badge" class="tab-count">15 นาที</span>
-        </button>
-        <button type="button" id="nav-library-tab" class="nav-tab" data-view="library">
-          คลัง 50 เคส (5 หมวด)
-          <span id="nav-library-badge" class="tab-count">0/50</span>
-        </button>
-        <button type="button" id="nav-stats-tab" class="nav-tab" data-view="stats">
-          สถิติ &amp; สูตรภาษีไทย
-        </button>
-      </nav>
     </header>
 
     <main class="app-main">
-      <!-- VIEW 1: DAILY DRILL STUDIO -->
+      <!-- VIEW 1: DAILY MICRO-DRILL & 2-PANE SPLIT WORKBENCH -->
       <section id="view-drill" class="view-panel" aria-labelledby="nav-drill-tab">
+        <!-- Compact Session & Queue Strip -->
         <div class="habit-strip">
-          <div class="habit-progress-group">
-            <div class="habit-headline">
-              <span>
-                เป้าหมายวันนี้:
-                <strong id="today-minutes-label" class="num">0 / 15 นาที</strong>
-              </span>
-              <span id="mastery-summary-label" class="num">ผ่านแล้ว 0 / 50 เคส</span>
+          <div class="habit-top-row">
+            <div class="habit-progress-group">
+              <div class="habit-headline">
+                <span>
+                  เป้าหมายวันนี้:
+                  <strong id="today-minutes-label" class="num">0 / 15 นาที</strong>
+                </span>
+                <span id="mastery-summary-label" class="num">ผ่านแล้ว 0 / 50 เคส</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+                <div id="today-progress-fill" class="progress-fill" style="width: 0%"></div>
+              </div>
             </div>
-            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
-              <div id="today-progress-fill" class="progress-fill" style="width: 0%"></div>
-            </div>
-          </div>
 
-          <div class="habit-actions">
-            <button type="button" id="start-daily-set-btn" class="btn btn-secondary btn-sm">
-              จัดชุดฝึกวันนี้ใหม่ (6 เคส)
-            </button>
-            <button type="button" id="start-review-set-btn" class="btn btn-ghost btn-sm">
-              ทบทวนข้อที่พลาด (<span id="review-due-count" class="num">0</span>)
-            </button>
-            <button type="button" id="random-case-btn" class="btn btn-ghost btn-sm">
-              สุ่ม 1 เคส
-            </button>
-          </div>
-        </div>
-
-        <div class="queue-bar">
-          <div id="queue-dots-container" class="queue-dots" aria-label="ลำดับเคสในชุดฝึกปัจจุบัน"></div>
-          <button type="button" id="bookmark-case-btn" class="icon-btn">
-            ☆ เก็บไว้ทบทวน
-          </button>
-        </div>
-
-        <!-- Source Document Voucher -->
-        <article class="voucher-sheet" aria-label="โจทย์และเอกสารตั้งต้นทางบัญชี">
-          <div class="voucher-header">
-            <div class="voucher-meta">
-              <span id="case-doc-type" class="doc-stamp">ใบกำกับภาษี</span>
-              <span id="case-doc-no" class="doc-code">INV-001</span>
-              <span id="case-date" class="doc-code">1 ม.ค. 2569</span>
-            </div>
-            <div class="voucher-meta">
-              <span id="case-category-badge" class="cat-badge">ภ.พ.30</span>
-              <span id="case-difficulty-badge" class="badge-diff badge-easy">ง่าย</span>
-            </div>
-          </div>
-
-          <div class="voucher-body">
-            <h2 id="case-title-heading" class="case-title">กำลังโหลดโจทย์...</h2>
-            <p id="case-scenario-text" class="case-scenario"></p>
-          </div>
-
-          <div class="helper-toolbar">
             <div class="habit-actions">
-              <button type="button" id="toggle-hint-btn" class="btn btn-ghost btn-sm">
-                💡 ดูคำใบ้แนวคิด
+              <button type="button" id="start-daily-set-btn" class="btn btn-secondary btn-sm">
+                ชุดใหม่ (6 เคส)
               </button>
-              <button type="button" id="toggle-calc-btn" class="btn btn-ghost btn-sm">
-                🧮 เครื่องคิดเลขภาษี &amp; ทดเลข
+              <button type="button" id="start-review-set-btn" class="btn btn-ghost btn-sm">
+                ทบทวนข้อพลาด (<span id="review-due-count" class="num">0</span>)
+              </button>
+              <button type="button" id="random-case-btn" class="btn btn-ghost btn-sm">
+                สุ่ม 1 เคส
               </button>
             </div>
-            <span id="case-number-indicator" class="doc-code">CASE 01 / 50</span>
           </div>
 
-          <div id="hint-drawer" class="helper-drawer" hidden>
-            <strong>แนวคิดช่วยวิเคราะห์:</strong>
-            <span id="case-hint-text"></span>
-          </div>
-
-          <div id="calc-drawer" class="helper-drawer" hidden>
-            <div class="calc-grid">
-              <div class="calc-input-row">
-                <input
-                  type="text"
-                  id="calc-expression-input"
-                  class="calc-input"
-                  placeholder="พิมพ์ตัวเลขหรือสูตร เช่น 21,400 หรือ 50000 * 3%"
-                  aria-label="ช่องใส่ตัวเลขหรือสูตรคำนวณ"
-                />
-                <button type="button" id="calc-eval-btn" class="btn btn-secondary btn-sm">
-                  คำนวณ (=)
-                </button>
-              </div>
-              <div class="calc-chip-row">
-                <button type="button" id="calc-vat7-btn" class="icon-btn" data-tax-mode="vat7">
-                  +VAT 7%
-                </button>
-                <button type="button" id="calc-extract-vat-btn" class="icon-btn" data-tax-mode="extractVat7">
-                  ถอด VAT (×7/107)
-                </button>
-                <button type="button" id="calc-wht1-btn" class="icon-btn" data-tax-mode="wht1">
-                  หัก 1% (ขนส่ง)
-                </button>
-                <button type="button" id="calc-wht2-btn" class="icon-btn" data-tax-mode="wht2">
-                  หัก 2% (โฆษณา)
-                </button>
-                <button type="button" id="calc-wht3-btn" class="icon-btn" data-tax-mode="wht3">
-                  หัก 3% (บริการ)
-                </button>
-                <button type="button" id="calc-wht5-btn" class="icon-btn" data-tax-mode="wht5">
-                  หัก 5% (ค่าเช่า)
-                </button>
-                <button type="button" id="calc-grossup3-btn" class="icon-btn" data-tax-mode="grossUp3">
-                  ออกให้ตลอดไป (×3/97)
-                </button>
-              </div>
-              <div id="calc-result-output" class="calc-result-box">
-                พิมพ์ยอดตั้งต้นแล้วกดปุ่มลัดภาษี (คลิกที่ผลลัพธ์เพื่อส่งตัวเลขลงบรรทัดบัญชีได้ทันที)
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- General Journal Entry Builder -->
-        <section class="ledger-studio" aria-label="ตารางบันทึกสมุดรายวันทั่วไป">
-          <div class="studio-top">
-            <h3 class="studio-heading">สมุดรายวันทั่วไป (แตะชื่อบัญชีด้านล่าง หรือเลือกในตาราง)</h3>
-            <button type="button" id="scaffold-sides-btn" class="btn btn-ghost btn-sm">
-              ตั้งโครงด้าน Dr./Cr. ตามจำนวนบรรทัด
+          <div class="queue-bar">
+            <div id="queue-dots-container" class="queue-dots" aria-label="ลำดับเคสในชุดฝึกปัจจุบัน"></div>
+            <button type="button" id="bookmark-case-btn" class="icon-btn bookmark-pill">
+              ☆ เก็บไว้ทบทวน
             </button>
           </div>
+        </div>
 
-          <div id="account-chip-pool" class="account-pool" aria-label="ตัวเลือกชื่อบัญชีที่เกี่ยวข้อง"></div>
+        <!-- 2-Pane Split Workbench on Desktop / Thumb-First Stack on Mobile -->
+        <div class="drill-workbench">
+          <!-- LEFT PANE: Business Document Voucher + Hint + Tax Calculator -->
+          <div class="drill-left-pane">
+            <article class="voucher-sheet" aria-label="โจทย์และเอกสารตั้งต้นทางบัญชี">
+              <div class="voucher-header">
+                <div class="voucher-meta">
+                  <span id="case-doc-type" class="doc-stamp">ใบกำกับภาษี</span>
+                  <span id="case-doc-no" class="doc-code">INV-001</span>
+                  <span id="case-date" class="doc-code">1 ม.ค. 2569</span>
+                </div>
+                <div class="voucher-meta">
+                  <span id="case-category-badge" class="cat-badge">ภ.พ.30</span>
+                  <span id="case-difficulty-badge" class="badge-diff badge-easy">ง่าย</span>
+                </div>
+              </div>
 
-          <div id="journal-rows-container" class="journal-rows"></div>
+              <div class="voucher-body">
+                <div class="voucher-kicker-row">
+                  <span id="case-number-indicator" class="doc-code">เคสที่ 01 / 50</span>
+                  <span class="tap-num-tip">แตะตัวเลขในโจทย์เพื่อคิดภาษีได้ทันที</span>
+                </div>
+                <h2 id="case-title-heading" class="case-title">กำลังโหลดโจทย์...</h2>
+                <p id="case-scenario-text" class="case-scenario"></p>
+              </div>
 
-          <div class="balance-bar">
-            <div class="balance-totals">
-              <span>รวมเดบิต: <strong id="sum-dr-text" class="dr-label num">0</strong> บาท</span>
-              <span>รวมเครดิต: <strong id="sum-cr-text" class="cr-label num">0</strong> บาท</span>
-            </div>
-            <span id="balance-status-pill" class="balance-status unbalanced">รอระบุจำนวนเงิน</span>
+              <div class="helper-toolbar">
+                <div class="habit-actions">
+                  <button type="button" id="toggle-hint-btn" class="btn btn-ghost btn-sm">
+                    💡 คำใบ้แนวคิด
+                  </button>
+                  <button type="button" id="toggle-calc-btn" class="btn btn-secondary btn-sm">
+                    🧮 เครื่องคิดเลขภาษี &amp; ทดเลข
+                  </button>
+                </div>
+              </div>
+
+              <div id="hint-drawer" class="helper-drawer hint-box" hidden>
+                <strong>แนวคิดช่วยวิเคราะห์:</strong>
+                <span id="case-hint-text"></span>
+              </div>
+
+              <div id="calc-drawer" class="helper-drawer calc-box" hidden>
+                <div class="calc-grid">
+                  <div class="calc-input-row">
+                    <input
+                      type="text"
+                      id="calc-expression-input"
+                      class="calc-input"
+                      placeholder="พิมพ์ยอดหรือสูตร เช่น 21,400 หรือ 50000 * 3%"
+                      aria-label="ช่องใส่ตัวเลขหรือสูตรคำนวณ"
+                    />
+                    <button type="button" id="calc-eval-btn" class="btn btn-secondary btn-sm">
+                      คำนวณ (=)
+                    </button>
+                  </div>
+                  <div class="calc-chip-row">
+                    <button type="button" id="calc-vat7-btn" class="icon-btn tax-chip" data-tax-mode="vat7">
+                      +VAT 7%
+                    </button>
+                    <button
+                      type="button"
+                      id="calc-extract-vat-btn"
+                      class="icon-btn tax-chip"
+                      data-tax-mode="extractVat7"
+                    >
+                      ถอด VAT (×7/107)
+                    </button>
+                    <button type="button" id="calc-wht1-btn" class="icon-btn tax-chip" data-tax-mode="wht1">
+                      หัก 1% (ขนส่ง)
+                    </button>
+                    <button type="button" id="calc-wht2-btn" class="icon-btn tax-chip" data-tax-mode="wht2">
+                      หัก 2% (โฆษณา)
+                    </button>
+                    <button type="button" id="calc-wht3-btn" class="icon-btn tax-chip" data-tax-mode="wht3">
+                      หัก 3% (บริการ)
+                    </button>
+                    <button type="button" id="calc-wht5-btn" class="icon-btn tax-chip" data-tax-mode="wht5">
+                      หัก 5% (ค่าเช่า)
+                    </button>
+                    <button
+                      type="button"
+                      id="calc-grossup3-btn"
+                      class="icon-btn tax-chip"
+                      data-tax-mode="grossUp3"
+                    >
+                      ออกให้ตลอดไป (×3/97)
+                    </button>
+                  </div>
+                  <div id="calc-result-output" class="calc-result-box">
+                    แตะตัวเลขในโจทย์หรือพิมพ์ยอดตั้งต้น แล้วกดปุ่มลัดภาษีเพื่อส่งตัวเลขลงบรรทัดบัญชี
+                  </div>
+                </div>
+              </div>
+            </article>
           </div>
 
-          <div class="studio-actions">
-            <div class="studio-actions-left">
-              <button type="button" id="add-journal-row-btn" class="btn btn-secondary btn-sm">
-                + เพิ่มบรรทัดรายการ
-              </button>
-              <button type="button" id="clear-journal-btn" class="btn btn-ghost btn-sm">
-                ล้างคำตอบ
-              </button>
-              <button type="button" id="reveal-answer-btn" class="btn btn-ghost btn-sm">
-                ดูเฉลยละเอียด
-              </button>
-            </div>
+          <!-- RIGHT PANE: General Journal Tactile Builder + Feedback -->
+          <div class="drill-right-pane">
+            <section class="ledger-studio" aria-label="ตารางบันทึกสมุดรายวันทั่วไป">
+              <div class="studio-top">
+                <div>
+                  <h3 class="studio-heading">สมุดรายวันทั่วไป</h3>
+                  <p class="studio-subheading">แตะชิปผังบัญชีเพื่อเลือกไว หรือกำหนดฝั่ง Dr. / Cr. รายบรรทัด</p>
+                </div>
+                <button type="button" id="scaffold-sides-btn" class="btn btn-ghost btn-sm">
+                  ตั้งโครง Dr./Cr.
+                </button>
+              </div>
 
-            <div class="studio-actions-right">
-              <button type="button" id="check-answer-btn" class="btn btn-primary">
-                ตรวจคำตอบสมุดรายวัน
-              </button>
-              <button type="button" id="next-case-btn" class="btn btn-secondary" hidden>
-                ไปเคสถัดไป →
-              </button>
-            </div>
+              <div id="account-chip-pool" class="account-pool" aria-label="ตัวเลือกชื่อบัญชีที่เกี่ยวข้อง"></div>
+
+              <div id="journal-rows-container" class="journal-rows"></div>
+
+              <!-- Live Balance Scale Bar -->
+              <div id="balance-bar-card" class="balance-bar">
+                <div class="balance-summary-top">
+                  <div class="balance-totals">
+                    <span class="tot-item">
+                      เดบิต <strong id="sum-dr-text" class="dr-label num">0</strong> ฿
+                    </span>
+                    <span class="tot-item">
+                      เครดิต <strong id="sum-cr-text" class="cr-label num">0</strong> ฿
+                    </span>
+                  </div>
+                  <span id="balance-status-pill" class="balance-status unbalanced">รอระบุจำนวนเงิน</span>
+                </div>
+                <div class="balance-meter-track" aria-hidden="true">
+                  <div id="balance-meter-dr" class="balance-meter-dr" style="width: 0%"></div>
+                  <div id="balance-meter-cr" class="balance-meter-cr" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="studio-actions">
+                <div class="studio-actions-primary">
+                  <button type="button" id="check-answer-btn" class="btn btn-primary">
+                    ตรวจคำตอบสมุดรายวัน
+                  </button>
+                  <button type="button" id="next-case-btn" class="btn btn-secondary" hidden>
+                    ไปเคสถัดไป →
+                  </button>
+                </div>
+
+                <div class="studio-actions-secondary">
+                  <button type="button" id="add-journal-row-btn" class="btn btn-secondary btn-sm">
+                    + เพิ่มบรรทัด
+                  </button>
+                  <button type="button" id="clear-journal-btn" class="btn btn-ghost btn-sm">
+                    ล้างคำตอบ
+                  </button>
+                  <button type="button" id="reveal-answer-btn" class="btn btn-ghost btn-sm">
+                    ดูเฉลยละเอียด
+                  </button>
+                </div>
+              </div>
+
+              <div class="shortcut-legend" aria-hidden="true">
+                <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> ตรวจคำตอบ</span>
+                <span><kbd>Alt</kbd>+<kbd>C</kbd> เครื่องคิดเลข</span>
+                <span><kbd>Alt</kbd>+<kbd>H</kbd> คำใบ้</span>
+                <span><kbd>Alt</kbd>+<kbd>N</kbd> เคสถัดไป</span>
+              </div>
+            </section>
+
+            <!-- Feedback & Canonical Solution Panel -->
+            <section id="feedback-panel" class="feedback-panel" hidden aria-live="polite">
+              <div id="feedback-banner" class="feedback-banner pass">
+                <span id="feedback-summary-text"></span>
+                <span id="feedback-score-badge" class="num"></span>
+              </div>
+
+              <ul id="feedback-diag-list" class="diag-list"></ul>
+
+              <h3 class="studio-heading">เฉลยสมุดรายวันทั่วไปตามมาตรฐานบัญชีไทย</h3>
+              <div class="table-scroll">
+                <table class="canonical-table">
+                  <thead>
+                    <tr>
+                      <th>รหัส - ชื่อบัญชี</th>
+                      <th class="num-col">เดบิต (บาท)</th>
+                      <th class="num-col">เครดิต (บาท)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="canonical-solution-tbody"></tbody>
+                </table>
+              </div>
+
+              <div class="explain-box">
+                <strong>วิธีคิดและคำนวณทีละขั้น:</strong>
+                <p id="solution-explanation-text" class="box-copy"></p>
+              </div>
+
+              <div class="protip-box">
+                <strong>จุดระวังนักบัญชีไทย &amp; ภาษีสรรพากร:</strong>
+                <p id="solution-protip-text" class="box-copy"></p>
+              </div>
+            </section>
           </div>
-        </section>
-
-        <!-- Feedback & Canonical Solution Panel -->
-        <section id="feedback-panel" class="feedback-panel" hidden aria-live="polite">
-          <div id="feedback-banner" class="feedback-banner pass">
-            <span id="feedback-summary-text"></span>
-            <span id="feedback-score-badge" class="num"></span>
-          </div>
-
-          <ul id="feedback-diag-list" class="diag-list"></ul>
-
-          <h3 class="studio-heading">เฉลยสมุดรายวันทั่วไปตามมาตรฐานบัญชีไทย</h3>
-          <table class="canonical-table">
-            <thead>
-              <tr>
-                <th>รหัส - ชื่อบัญชี</th>
-                <th class="num-col">เดบิต (บาท)</th>
-                <th class="num-col">เครดิต (บาท)</th>
-              </tr>
-            </thead>
-            <tbody id="canonical-solution-tbody"></tbody>
-          </table>
-
-          <div class="explain-box">
-            <strong>วิธีคิดและคำนวณทีละขั้น:</strong>
-            <p id="solution-explanation-text" style="margin: 0.35rem 0 0"></p>
-          </div>
-
-          <div class="protip-box">
-            <strong>จุดระวังนักบัญชีไทย &amp; ภาษีสรรพากร:</strong>
-            <p id="solution-protip-text" style="margin: 0.35rem 0 0"></p>
-          </div>
-        </section>
+        </div>
       </section>
 
       <!-- VIEW 2: 50 CASES & 5 CATEGORIES LIBRARY -->
@@ -349,7 +419,7 @@
             <div id="stat-solved-value" class="metric-value">0 / 50</div>
           </div>
           <div class="metric-box">
-            <div class="metric-label">สถิติฝึกต่อเนื่อง (สูงสุด)</div>
+            <div class="metric-label">สถิติฝึกต่อเนื่อง</div>
             <div id="stat-streak-value" class="metric-value">0 วัน</div>
           </div>
           <div class="metric-box">
@@ -362,41 +432,46 @@
           </div>
         </div>
 
+        <article class="ref-sheet mastery-overview-sheet">
+          <h3>ความแม่นยำและความคืบหน้าแยกตาม 5 หมวดบัญชี</h3>
+          <div id="stats-category-breakdown" class="mastery-breakdown-list"></div>
+        </article>
+
         <div class="reference-grid">
           <article class="ref-sheet">
             <h3>สูตรลัดภาษี &amp; ประกันสังคมไทยที่ใช้ทุกวัน</h3>
             <ul class="formula-list">
               <li>
                 <span>ถอด VAT 7% จากราคารวมภาษี</span>
-                <strong class="mono">ราคารวม × 7 / 107</strong>
+                <strong class="mono formula-pill">ราคารวม × 7 / 107</strong>
               </li>
               <li>
                 <span>หัก ณ ที่จ่าย ค่าขนส่ง (ตั้งแต่ 1,000฿)</span>
-                <strong class="mono">1% ของยอดก่อน VAT</strong>
+                <strong class="mono formula-pill">1% ของยอดก่อน VAT</strong>
               </li>
               <li>
                 <span>หัก ณ ที่จ่าย ค่าโฆษณา</span>
-                <strong class="mono">2% ของยอดก่อน VAT</strong>
+                <strong class="mono formula-pill">2% ของยอดก่อน VAT</strong>
               </li>
               <li>
                 <span>หัก ณ ที่จ่าย จ้างทำของ / บริการ / วิชาชีพ</span>
-                <strong class="mono">3% ของยอดก่อน VAT</strong>
+                <strong class="mono formula-pill">3% ของยอดก่อน VAT</strong>
               </li>
               <li>
                 <span>หัก ณ ที่จ่าย ค่าเช่าอสังหาฯ / ทรัพย์สิน</span>
-                <strong class="mono">5% ของยอดก่อน VAT</strong>
+                <strong class="mono formula-pill">5% ของยอดก่อน VAT</strong>
               </li>
               <li>
                 <span>ออกภาษีหัก ณ ที่จ่ายให้ตลอดไป (อัตรา r%)</span>
-                <strong class="mono">ยอดสุทธิ × r / (100 - r)</strong>
+                <strong class="mono formula-pill">ยอดสุทธิ × r / (100 - r)</strong>
               </li>
               <li>
                 <span>ประกันสังคม ม.33 (5% เพดานฐาน 15,000฿)</span>
-                <strong class="mono">สูงสุด 750 บาท/เดือน</strong>
+                <strong class="mono formula-pill">สูงสุด 750 บาท/เดือน</strong>
               </li>
               <li>
                 <span>กำหนดยื่น ภ.ง.ด.1,3,53 / สปส. / ภ.พ.30</span>
-                <strong class="mono">วันที่ 7 / 15 / 15 (e-Filing +8 วัน)</strong>
+                <strong class="mono formula-pill">วันที่ 7 / 15 / 15 (e-Filing +8 วัน)</strong>
               </li>
             </ul>
           </article>
@@ -406,13 +481,12 @@
             <input
               type="search"
               id="coa-search-input"
-              class="filter-input"
-              style="width: 100%; margin-bottom: 0.65rem"
+              class="filter-input coa-search"
               placeholder="ค้นหารหัสหรือชื่อบัญชี เช่น 1150, ภ.ง.ด.53, ค่าเสื่อม..."
               aria-label="ค้นหาผังบัญชี"
             />
             <div class="coa-scroll">
-              <table class="canonical-table" style="margin: 0">
+              <table class="canonical-table coa-table">
                 <thead>
                   <tr>
                     <th>รหัส</th>
@@ -428,14 +502,14 @@
 
         <article class="ref-sheet">
           <h3>สำรองข้อมูล &amp; จัดการความคืบหน้า</h3>
-          <p style="margin: 0 0 0.85rem; font-size: 0.9rem; color: var(--ink-secondary)">
+          <p class="backup-desc">
             คุณสามารถส่งออกไฟล์ JSON เพื่อย้ายประวัติการฝึกไปยังมือถือหรือคอมพิวเตอร์เครื่องอื่นได้ทุกเมื่อ
           </p>
           <div class="habit-actions">
             <button type="button" id="export-progress-btn" class="btn btn-secondary btn-sm">
               ส่งออกข้อมูลสำรอง (.json)
             </button>
-            <label for="import-progress-input" class="btn btn-secondary btn-sm" style="cursor: pointer">
+            <label for="import-progress-input" class="btn btn-secondary btn-sm import-label">
               นำเข้าไฟล์สำรอง (.json)
             </label>
             <input type="file" id="import-progress-input" accept="application/json" hidden />

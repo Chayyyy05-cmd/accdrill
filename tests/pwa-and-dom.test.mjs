@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
-test('manifest.webmanifest is valid PWA manifest with relative GitHub Pages paths and existing icons', () => {
+test('manifest.webmanifest is valid PWA manifest with Tactile FinTech theme colors, relative paths, and existing icons', () => {
   const manifestPath = path.join(ROOT, 'manifest.webmanifest');
   assert.ok(fs.existsSync(manifestPath), 'manifest.webmanifest must exist');
 
@@ -16,6 +16,8 @@ test('manifest.webmanifest is valid PWA manifest with relative GitHub Pages path
   assert.equal(manifest.start_url, './');
   assert.equal(manifest.scope, './');
   assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.background_color, '#EEF2EC');
+  assert.equal(manifest.theme_color, '#163300');
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2);
 
   for (const icon of manifest.icons) {
@@ -25,10 +27,12 @@ test('manifest.webmanifest is valid PWA manifest with relative GitHub Pages path
   }
 });
 
-test('sw.js precaches every local HTML, CSS, JS module, and icon file using relative paths', () => {
+test('sw.js uses accdrill-cache-v2 and precaches every local HTML, CSS, JS module, and icon file using relative paths', () => {
   const swPath = path.join(ROOT, 'sw.js');
   assert.ok(fs.existsSync(swPath), 'sw.js must exist');
   const swContent = fs.readFileSync(swPath, 'utf8');
+
+  assert.match(swContent, /CACHE_NAME\s*=\s*['"]accdrill-cache-v2['"]/);
 
   const match = swContent.match(/PRECACHE_ASSETS\s*=\s*\[([\s\S]*?)\]/);
   assert.ok(match, 'sw.js must declare PRECACHE_ASSETS array');
@@ -36,6 +40,7 @@ test('sw.js precaches every local HTML, CSS, JS module, and icon file using rela
   const urls = [...match[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
   assert.ok(urls.includes('./'), 'PRECACHE_ASSETS must include ./');
   assert.ok(urls.includes('./index.html'), 'PRECACHE_ASSETS must include ./index.html');
+  assert.ok(urls.includes('./src/core/scenario-chips.js'), 'PRECACHE_ASSETS must include ./src/core/scenario-chips.js');
 
   for (const rel of urls) {
     assert.ok(rel.startsWith('./'), `Precache asset must start with ./ for subpath support: ${rel}`);
@@ -63,7 +68,7 @@ test('sw.js precaches every local HTML, CSS, JS module, and icon file using rela
   }
 });
 
-test('index.html has semantic SEO structure, single h1, unique element IDs, and relative asset paths', () => {
+test('index.html has semantic SEO structure, Anuphan + JetBrains Mono fonts, split workbench, single h1, and unique element IDs', () => {
   const htmlPath = path.join(ROOT, 'index.html');
   assert.ok(fs.existsSync(htmlPath), 'index.html must exist');
   const html = fs.readFileSync(htmlPath, 'utf8');
@@ -71,6 +76,12 @@ test('index.html has semantic SEO structure, single h1, unique element IDs, and 
   assert.match(html, /<title>[^<]*AccDrill[^<]*<\/title>/);
   assert.match(html, /<meta\s+name="description"\s+content="[^"]{30,}"/);
   assert.match(html, /<link\s+rel="manifest"\s+href="\.\/manifest\.webmanifest"/);
+  assert.match(html, /Anuphan/);
+  assert.match(html, /JetBrains\+Mono/);
+  assert.match(html, /class="[^"]*\bdrill-workbench\b[^"]*"/);
+  assert.match(html, /id="balance-meter-dr"/);
+  assert.match(html, /id="balance-meter-cr"/);
+  assert.match(html, /id="stats-category-breakdown"/);
 
   const h1Matches = [...html.matchAll(/<h1\b/gi)];
   assert.equal(h1Matches.length, 1, 'index.html must have exactly one <h1>');
@@ -80,17 +91,19 @@ test('index.html has semantic SEO structure, single h1, unique element IDs, and 
 
   // Verify all static id="..." attributes in index.html are unique
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(ids.length >= 15, 'index.html should expose descriptive unique IDs on interactive elements');
+  assert.ok(ids.length >= 25, 'index.html should expose descriptive unique IDs on interactive elements');
   const uniqueIds = new Set(ids);
   assert.equal(uniqueIds.size, ids.length, 'Duplicate element ID found in index.html');
 });
 
-test('main.css uses tabular numerals, responsive media queries, and avoids forbidden tropes', () => {
+test('main.css implements Tactile FinTech tokens, mobile bottom dock, 960px split grid, reduced-motion, and avoids forbidden tropes', () => {
   const cssPath = path.join(ROOT, 'src/styles/main.css');
   assert.ok(fs.existsSync(cssPath), 'src/styles/main.css must exist');
   const css = fs.readFileSync(cssPath, 'utf8');
 
+  assert.match(css, /--brand-lime:\s*#9fe870/i, 'Stylesheet must define --brand-lime: #9FE870');
   assert.match(css, /tabular-nums/, 'Accounting figures must use tabular-nums');
-  assert.match(css, /@media\s*\(/, 'Stylesheet must include responsive media queries');
+  assert.match(css, /@media\s*\(\s*min-width:\s*960px\s*\)/, 'Stylesheet must include 960px 2-pane split media query');
+  assert.match(css, /@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/, 'Stylesheet must honor prefers-reduced-motion');
   assert.doesNotMatch(css, /background-clip:\s*text/i, 'Avoid gradient text headline trope');
 });

@@ -6,9 +6,9 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#FAF8F3",
-  "theme_color": "#145346",
+  "orientation": "any",
+  "background_color": "#EEF2EC",
+  "theme_color": "#163300",
   "categories": ["education", "finance", "productivity"],
   "icons": [
     {
